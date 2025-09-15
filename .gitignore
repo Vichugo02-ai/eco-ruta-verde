@@ -1,0 +1,68 @@
+# Root
+.DS_Store
+Thumbs.db
+*.log
+logs/
+*.tmp
+tmp/
+.cache/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+
+# PNPM / Node
+node_modules/
+.pnp.*
+.pnpm-store/
+.npm/
+.nvm/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Git hooks/tools
+.husky/_/
+
+# Web (Vite/React)
+packages/web/node_modules/
+packages/web/dist/
+packages/web/.vite/
+packages/web/.eslintcache
+packages/web/coverage/
+
+# Mobile (Expo/React Native)
+packages/mobile/node_modules/
+packages/mobile/.expo/
+packages/mobile/.expo-shared/
+packages/mobile/ios/
+packages/mobile/android/
+packages/mobile/dist/
+packages/mobile/coverage/
+# Expo caches
+.expo/
+.expo-shared/
+
+# PHP / Laravel
+packages/api/vendor/
+packages/api/node_modules/
+packages/api/bootstrap/cache/
+packages/api/storage/
+packages/api/storage/*.key
+packages/api/.phpunit.result.cache
+packages/api/.php-cs-fixer.cache
+packages/api/public/storage
+packages/api/coverage/
+
+# Composer
+composer.lock
+
+# OS / Editor
+*.swp
+*.swo
+*.orig
+
+# Docker
+docker-data/

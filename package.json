@@ -1,0 +1,29 @@
+{
+  "name": "eco-ruta-verde",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo ♻️ Eco Ruta Verde ♻️ — API (Laravel), Web (React+Vite), Mobile (Expo).",
+  "packageManager": "pnpm@9.12.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "bootstrap": "pnpm install",
+    "dev": "pnpm -r --parallel dev",
+    "dev:web": "pnpm --filter ./packages/web dev",
+    "dev:mobile": "pnpm --filter ./packages/mobile start",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "format": "pnpm -r format",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "husky": "^9.0.0",
+    "lint-staged": "^15.2.6",
+    "prettier": "^3.3.3"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,css,md,json,yml,yaml}": "prettier --write"
+  }
+}

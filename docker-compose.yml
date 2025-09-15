@@ -1,0 +1,158 @@
+version: "3.9"
+name: eco-ruta-verde
+
+services:
+  db:
+    image: postgres:15
+    container_name: erv-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-erv}
+      POSTGRES_USER: ${DB_USERNAME:-erv}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ervpassword}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-erv} -d ${DB_DATABASE:-erv}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: erv-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: erv-mailhog
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+  api:
+    build:
+      context: ./packages/api
+      dockerfile: Dockerfile
+    container_name: erv-api
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      DB_HOST: db
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      QUEUE_CONNECTION: redis
+      MAIL_HOST: mailhog
+    volumes:
+      - ./packages/api:/var/www/api
+      - ./packages/api/storage:/var/www/api/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    expose:
+      - "9000" # php-fpm
+
+  api-queue:
+    build:
+      context: ./packages/api
+      dockerfile: Dockerfile
+    container_name: erv-api-queue
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    command: sh -lc "php artisan queue:work --tries=3 --timeout=90"
+    working_dir: /var/www/api
+    volumes:
+      - ./packages/api:/var/www/api
+      - ./packages/api/storage:/var/www/api/storage
+    depends_on:
+      api:
+        condition: service_started
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: erv-nginx
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./ops/nginx/api.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./packages/api:/var/www/api:ro
+    depends_on:
+      api:
+        condition: service_started
+
+  web:
+    build:
+      context: ./packages/web
+      dockerfile: Dockerfile.dev
+    container_name: erv-web
+    restart: unless-stopped
+    command: sh -lc "pnpm install && pnpm dev --host"
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8081}
+    volumes:
+      - ./packages/web:/app
+    depends_on:
+      - api
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.103.1
+    container_name: erv-otel
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./ops/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4317:4317" # gRPC
+      - "4318:4318" # HTTP
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: erv-prometheus
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    volumes:
+      - ./ops/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: erv-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  db-data:
+  redis-data:
+  grafana-data:
+  prometheus-data:
+
+networks:
+  default:
+    name: erv-net
+    driver: bridge

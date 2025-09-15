@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens — paleta ERV */
+:root {
+  --celadon: #bee6ceff;
+  --aquamarine: #bcffdbff;
+  --aquamarine-2: #8dffcdff;
+  --emerald: #68d89bff;
+  --shamrock-green: #4f9d69ff;
+
+  --ink-900: #263238;
+  --ink-800: #37474f;
+  --ink-700: #455a64;
+  --ink-100: #eceff1;
+  --bg: #ffffff;
+}
+
+/* Base minimalista tipo Apple */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern";
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white text-ink-800 font-sans antialiased;
+    background-color: var(--bg);
+  }
+
+  h1,h2,h3,h4,h5,h6 {
+    @apply text-ink-900 tracking-tight;
+  }
+
+  a {
+    @apply text-shamrock underline-offset-4 transition-colors;
+  }
+  a:hover {
+    @apply text-emerald;
+  }
+
+  /* Focus visible accesible */
+  :focus-visible {
+    outline: 3px solid var(--shamrock-green);
+    outline-offset: 2px;
+  }
+}
+
+/* Componentes */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium text-white shadow-soft transition-all;
+    background: var(--shamrock-green);
+  }
+  .btn-primary:hover {
+    background: #3e7a53;
+  }
+  .card {
+    @apply rounded-2xl bg-white/80 backdrop-blur shadow-soft border border-ink-100;
+  }
+  .muted {
+    @apply text-ink-700;
+  }
+}
+
+/* Utilidades */
+@layer utilities {
+  .gradient-hero {
+    background: linear-gradient(180deg, var(--celadon), #f8fffb 60%);
+  }
+  .max-w-7xl {
+    max-width: 80rem;
+  }
+}
